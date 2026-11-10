@@ -56,10 +56,26 @@ def test_puntuar_reparte_en_quintiles():
     rfm = pd.DataFrame({"recencia": range(n), "frecuencia": [1] * 60 + list(range(2, 42)),
                         "importe": range(n)})
     r = puntuar(rfm)
-    for c in "RFM":
+    # Sin empates, cada puntuación agrupa exactamente al 20 %.
+    for c in "RM":
         assert r[c].value_counts().tolist() == [20] * 5
     # recencia baja (compra reciente) = puntuación alta
     assert r.loc[r["recencia"].idxmin(), "R"] == 5
+    # Con empates: los 60 clientes de una sola compra tienen todos F = 1, y el resto
+    # se reparte en los quintiles en los que empieza su valor (61-80 -> 4, 81-100 -> 5).
+    assert (r.loc[r["frecuencia"] == 1, "F"] == 1).all()
+    assert r["F"].value_counts().sort_index().to_dict() == {1: 60, 4: 20, 5: 20}
+
+
+def test_clientes_identicos_tienen_la_misma_puntuacion():
+    # Mismo historial, distinto id y en distinto orden: deben caer en el mismo segmento.
+    rfm = pd.DataFrame({"recencia": [10, 300, 10, 50, 10, 300, 120, 10],
+                        "frecuencia": [1, 1, 1, 4, 1, 1, 2, 1],
+                        "importe": [100.0] * 8}, index=[8, 3, 5, 1, 7, 2, 6, 4])
+    r = puntuar(rfm)
+    for _, grupo in r.groupby(["recencia", "frecuencia"]):
+        assert grupo[["R", "F", "M", "segmento"]].nunique().max() == 1
+    assert set(r["M"]) == {1}
 
 
 def test_todas_las_combinaciones_tienen_segmento():

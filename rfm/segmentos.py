@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+import numpy as np
 import pandas as pd
 
 # Mapa clásico de segmentos según las puntuaciones de recencia (R) y frecuencia (F).
@@ -53,13 +54,24 @@ def tabla_rfm(ventas: pd.DataFrame, devoluciones: pd.DataFrame, fecha_corte: pd.
     return rfm
 
 
+def quintil(valores: pd.Series, mayor_es_mejor: bool = True) -> pd.Series:
+    """Puntuación 1-5 según el quintil en el que empieza cada valor del ranking.
+
+    Los empates reciben siempre la misma puntuación: todos los clientes con una sola
+    compra tienen F = 1. Con ``rank(method="first")`` + ``qcut`` los cortes serían
+    exactos (20 % por puntuación), pero clientes idénticos acabarían en quintiles
+    distintos según su id, y por tanto en segmentos distintos.
+    """
+    pct = valores.rank(method="min", ascending=mayor_es_mejor, pct=True)
+    return np.ceil(pct * 5).clip(1, 5).astype(int)
+
+
 def puntuar(rfm: pd.DataFrame) -> pd.DataFrame:
-    """Puntuaciones 1-5 por quintiles. Se puntúa sobre el ranking para que los empates
-    (muchos clientes con 1 sola compra) no rompan los cortes."""
+    """Puntuaciones 1-5 por quintiles (5 = mejor), con los empates en la misma puntuación."""
     r = rfm.copy()
-    r["R"] = pd.qcut(r["recencia"].rank(method="first", ascending=False), 5, labels=range(1, 6)).astype(int)
-    r["F"] = pd.qcut(r["frecuencia"].rank(method="first"), 5, labels=range(1, 6)).astype(int)
-    r["M"] = pd.qcut(r["importe"].rank(method="first"), 5, labels=range(1, 6)).astype(int)
+    r["R"] = quintil(r["recencia"], mayor_es_mejor=False)
+    r["F"] = quintil(r["frecuencia"])
+    r["M"] = quintil(r["importe"])
     r["RFM"] = r["R"].astype(str) + r["F"].astype(str) + r["M"].astype(str)
     r["segmento"] = [segmento(rr, ff) for rr, ff in zip(r["R"], r["F"])]
     return r

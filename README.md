@@ -2,7 +2,7 @@
 
 **Quiénes son los mejores clientes de una tienda online, quiénes se están yendo y cuánto valdrá cada uno el próximo año. Datos reales: 776.000 líneas de venta y 5.852 clientes.**
 
-[![CI](https://github.com/alvarodc093-pixel/Customer-Segmentation-RFM/actions/workflows/ci.yml/badge.svg)](https://github.com/alvarodc093-pixel/Customer-Segmentation-RFM/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white) ![SciPy](https://img.shields.io/badge/SciPy-modelos_CLV-8CAAE6?style=flat-square&logo=scipy&logoColor=white) ![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white) ![Tests](https://img.shields.io/badge/tests-14-2ea44f?style=flat-square)
+[![CI](https://github.com/alvarodc093-pixel/Customer-Segmentation-RFM/actions/workflows/ci.yml/badge.svg)](https://github.com/alvarodc093-pixel/Customer-Segmentation-RFM/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white) ![SciPy](https://img.shields.io/badge/SciPy-modelos_CLV-8CAAE6?style=flat-square&logo=scipy&logoColor=white) ![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white) ![Tests](https://img.shields.io/badge/tests-15-2ea44f?style=flat-square)
 
 ![Segmentos](docs/img/segmentos.png)
 
@@ -11,16 +11,16 @@
 - **Problema:** una tienda online de regalos (Reino Unido, con mucha venta a comercios) quiere repartir mejor su presupuesto de marketing: a quién cuidar, a quién recuperar y en quién no gastar.
 - **Datos:** [Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) (UCI, CC BY 4.0), con todas las facturas de diciembre de 2009 a diciembre de 2011.
 - **Métodos:** limpieza documentada, **segmentación RFM** en 10 segmentos con una acción para cada uno, y **CLV con BG/NBD + Gamma-Gamma**. Los dos modelos están programados con scipy y validados con 6 meses que el modelo no vio.
-- **Resultado:** el **20 % de los clientes genera el 77 % de las ventas**. Campeones y Leales (un tercio de los clientes) concentran el 80 % de las ventas y el 77 % del valor futuro. Hay una lista de **830 clientes en riesgo** con 333.000 £ de ventas esperadas, y los 100 primeros suman 118.000 £.
+- **Resultado:** el **20 % de los clientes genera el 77 % de las ventas**. Campeones y Leales (un tercio de los clientes) concentran el 79 % de las ventas y el 76 % del valor futuro. Hay una lista de **713 clientes en riesgo** con 308.000 £ de ventas esperadas, y los 100 primeros suman 119.000 £.
 
 ## Hallazgos principales
 
 | # | Pregunta | Respuesta |
 |---|---|---|
 | 1 | ¿Cuánto dependen las ventas de pocos clientes? | Mucho: el 20 % genera el **77 %** de las ventas, y el 1 % genera el 32 %. |
-| 2 | ¿Quiénes son los mejores? | **Campeones** (14 % de clientes, 52 % de las ventas: compraron hace 9 días de mediana y 19 veces de media) y **Leales** (20 % de clientes, 28 % de las ventas). |
-| 3 | ¿Quién se está yendo? | **En riesgo** (758 clientes, sin comprar desde hace un año de mediana) y **No se pueden perder** (72 clientes que compraban 16 veces y llevan 10 meses sin volver). |
-| 4 | ¿Cuánto valdrán el próximo año? | 8,55 M£ de ventas netas esperadas. Un Campeón vale de media **5.300 £**, un Leal 1.900 £ y un cliente Hibernando 200 £. |
+| 2 | ¿Quiénes son los mejores? | **Campeones** (14 % de clientes, 52 % de las ventas: compraron hace 9 días de mediana y 20 veces de media) y **Leales** (18 % de clientes, 27 % de las ventas). |
+| 3 | ¿Quién se está yendo? | **En riesgo** (647 clientes, sin comprar desde hace un año de mediana) y **No se pueden perder** (66 clientes que compraban 17 veces y llevan 10 meses sin volver). |
+| 4 | ¿Cuánto valdrán el próximo año? | 8,55 M£ de ventas netas esperadas. Un Campeón vale de media **5.400 £**, un Leal 2.000 £ y un cliente Hibernando 200 £. |
 | 5 | ¿Funciona el modelo de valor? | Predice las compras de los 6 meses siguientes con un **2 % de error**. Infravalora el gasto total (-19 %) porque en ese semestre subió el ticket medio. Para **ordenar** clientes es el mejor: su top 20 % concentra el **73 % del gasto real**. |
 
 ![Validación](docs/img/validacion.png)
@@ -29,11 +29,11 @@
 
 | Segmento | Clientes | Qué hacer |
 |---|---|---|
-| Campeones | 826 | Cuidarlos por encima de todo: atención personal, condiciones preferentes, acceso anticipado. |
-| Leales | 1.155 | Venta cruzada y de más valor. |
-| En riesgo / No se pueden perder | 830 | Campaña de recuperación **por orden de valor esperado**, empezando por los 100 primeros. |
-| Nuevos / Prometedores | 166 | Incentivo para la segunda compra, que es el gran salto. |
-| Hibernando | 1.511 | Solo reactivación barata por email; no invertir más si no responden. |
+| Campeones | 796 | Cuidarlos por encima de todo: atención personal, condiciones preferentes, acceso anticipado. |
+| Leales | 1.056 | Venta cruzada y de más valor. |
+| En riesgo / No se pueden perder | 713 | Campaña de recuperación **por orden de valor esperado**, empezando por los 100 primeros. |
+| Nuevos / Prometedores | 235 | Incentivo para la segunda compra, que es el gran salto. |
+| Hibernando | 1.632 | Solo reactivación barata por email; no invertir más si no responden. |
 
 ![CLV por segmento](docs/img/clv_segmentos.png)
 
@@ -53,7 +53,7 @@ Las devoluciones (4,2 % de lo vendido) se guardan aparte y se restan del importe
 
 ### 2. RFM
 
-Cada cliente recibe una puntuación de 1 a 5 en **R**ecencia, **F**recuencia e i**M**porte según su quintil. Como muchos clientes tienen una sola compra, los quintiles se calculan sobre el ranking para que cada puntuación tenga el 20 % de los clientes. La combinación de R y F da 10 segmentos clásicos (Campeones, Leales, En riesgo, Hibernando…).
+Cada cliente recibe una puntuación de 1 a 5 en **R**ecencia, **F**recuencia e i**M**porte según su quintil. El 28 % de los clientes tiene una sola compra: en lugar de romper los empates por orden (que mandaría a clientes idénticos a segmentos distintos según su id), cada valor recibe la puntuación del quintil en el que empieza en el ranking. Así todos los clientes de una compra tienen F = 1 y dos clientes con el mismo historial caen siempre en el mismo segmento. La combinación de R y F da 10 segmentos clásicos (Campeones, Leales, En riesgo, Hibernando…).
 
 ![Mapa R x F](docs/img/mapa_rf.png)
 
@@ -76,7 +76,7 @@ Programé las verosimilitudes y las fórmulas de predicción con scipy (`gammaln
 ### Dos trampas que el análisis evita
 
 - **Devoluciones:** el cliente 12346 compró 74.215 unidades de un artículo por 77.000 £ y lo devolvió todo. Sin descontar devoluciones, el modelo lo valoraba en 28.600 £; con el ajuste, en 63 £.
-- **Clientes de una sola compra:** el BG/NBD los considera activos por definición, así que «Hibernando» sale con un 94 % de activos. Para ellos hay que mirar el valor esperado (~200 £), no la probabilidad.
+- **Clientes de una sola compra:** el BG/NBD los considera activos por definición, así que «Hibernando» sale con un 92 % de activos. Para ellos hay que mirar el valor esperado (~200 £), no la probabilidad.
 
 ## Cómo está montado
 
@@ -87,7 +87,7 @@ Programé las verosimilitudes y las fórmulas de predicción con scipy (`gammaln
 │   ├── limpieza.py     # descarga, limpieza documentada y transacciones por día
 │   ├── segmentos.py    # tabla RFM, quintiles, segmentos y acciones
 │   └── clv.py          # BG/NBD, Gamma-Gamma, CLV y simulador para tests
-├── tests/              # 14 tests: limpieza y RFM con datos a mano, modelos con datos simulados
+├── tests/              # 15 tests: limpieza y RFM con datos a mano, modelos con datos simulados
 └── docs/img/
 ```
 
@@ -109,4 +109,4 @@ El CI ejecuta los tests y el notebook completo con los datos reales en cada push
 
 ## English summary
 
-Customer segmentation and lifetime value on Online Retail II (UCI, 776k sales lines, 5,852 customers). RFM scoring with rank-based quintiles produces 10 named segments, each with an action. BG/NBD and Gamma-Gamma are implemented from scratch with scipy and checked in tests against simulated customers with known parameters. In a 6-month holdout the model predicts purchases within 2 %, underestimates revenue by 19 % because the average basket grew, and ranks customers best: its predicted top 20 % captures 73 % of real spend. CLV is adjusted for each customer's return rate. Key findings: 20 % of customers generate 77 % of sales, and a prioritised list of 830 at-risk customers is worth £333k in expected sales.
+Customer segmentation and lifetime value on Online Retail II (UCI, 776k sales lines, 5,852 customers). Tie-aware RFM quintile scoring (identical customers always share a segment) produces 10 named segments, each with an action. BG/NBD and Gamma-Gamma are implemented from scratch with scipy and checked in tests against simulated customers with known parameters. In a 6-month holdout the model predicts purchases within 2 %, underestimates revenue by 19 % because the average basket grew, and ranks customers best: its predicted top 20 % captures 73 % of real spend. CLV is adjusted for each customer's return rate. Key findings: 20 % of customers generate 77 % of sales, and a prioritised list of 713 at-risk customers is worth £308k in expected sales.
