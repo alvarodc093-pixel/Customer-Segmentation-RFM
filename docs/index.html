@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Segmentación RFM y CLV · Demo interactiva</title>
+<meta name="description" content="Demo interactiva: 10 segmentos RFM para 5.852 clientes reales, valor de vida con BG/NBD y Gamma-Gamma, validación en 6 meses no vistos y explorador de clientes.">
+<link rel="stylesheet" href="assets/demo.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a56db'/%3E%3Ccircle cx='11' cy='12' r='4' fill='white'/%3E%3Ccircle cx='21' cy='12' r='4' fill='white' opacity='.7'/%3E%3Ccircle cx='16' cy='21' r='4' fill='white' opacity='.45'/%3E%3C/svg%3E">
+<style>
+  .seg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .seg-card { text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+  .seg-card:hover { border-color: var(--brand); }
+  .seg-card[aria-pressed="true"] { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand) inset; }
+  .seg-card b { display: block; font-size: .95rem; }
+  .seg-card .n { font-size: .8rem; color: var(--ink-2); }
+  .seg-card .a { font-size: .82rem; margin-top: 6px; }
+  .calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; align-items: start; }
+  @media (max-width: 820px) { .calc { grid-template-columns: 1fr; } }
+  .calc form { display: grid; gap: 12px; }
+  .calc label { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; color: var(--ink-2); }
+  .score { display: flex; gap: 10px; margin: 4px 0 12px; }
+  .score div { flex: 1; text-align: center; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; }
+  .score b { display: block; font-size: 1.7rem; line-height: 1.1; }
+  .score span { font-size: .75rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: .4px; }
+  .resultado h3 { margin: 0 0 4px; font-size: 1.25rem; }
+  .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 8px; font-size: .85rem; color: var(--ink-2); }
+  .pager button, .btn { font: inherit; font-size: .84rem; font-weight: 600; border: 1px solid var(--border); background: var(--surface); color: var(--ink-1); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .bar-in { display: inline-block; height: 8px; border-radius: 4px; background: var(--s1); vertical-align: middle; margin-right: 6px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Demo interactiva · Python · Pandas · SciPy</p>
+    <h1>A qué clientes cuidar, recuperar o dejar: segmentación RFM y valor de vida</h1>
+    <p class="lead">5.852 clientes reales de una tienda online de regalos del Reino Unido (dic. 2009 – dic. 2011). Segmentos RFM con una acción para cada uno y el valor esperado de cada cliente en los próximos 12 meses, con modelos BG/NBD y Gamma-Gamma programados desde cero y validados en 6 meses que no vieron.</p>
+    <div class="links">
+      <a class="primary" href="https://github.com/alvarodc093-pixel/Customer-Segmentation-RFM">Ver el repositorio</a>
+      <a href="https://github.com/alvarodc093-pixel/Customer-Segmentation-RFM/blob/main/analisis.ipynb">Ver el análisis completo</a>
+      <a href="https://alvarodc093-pixel.github.io/alvarodc093.github.io/">Portafolio de Álvaro Domingo</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section><div class="kpis" id="kpis"></div></section>
+
+  <section>
+    <h2>1. Los 10 segmentos</h2>
+    <p class="sub">Pulsa un segmento para ver su acción y filtrar la tabla de clientes de abajo.</p>
+    <div class="grid2">
+      <div class="viz" id="gSeg"><div class="viz-head"><div><h3>Peso de cada segmento en clientes y en ventas</h3><p>Campeones y Leales: un tercio de los clientes, casi el 80 % de las ventas.</p></div></div></div>
+      <div class="viz" id="gClv"><div class="viz-head"><div><h3>Ventas esperadas por cliente en los próximos 12 meses</h3><p>Media de cada segmento (CLV, en libras). En naranja, los que se están yendo.</p></div></div></div>
+    </div>
+    <div class="seg-grid" id="segCards" style="margin-top:16px"></div>
+  </section>
+
+  <section>
+    <h2>2. Cómo se asigna el segmento</h2>
+    <p class="sub">Cada cliente recibe de 1 a 5 puntos en recencia (R), frecuencia (F) e importe (M) según su quintil. Con R y F se elige el segmento.</p>
+    <div class="calc">
+      <div class="viz" id="gMapa"><div class="viz-head"><div><h3>Clientes por recencia y frecuencia</h3><p>Pasa el ratón por una celda para ver su segmento.</p></div></div></div>
+      <div class="card">
+        <h3 style="margin:0 0 4px">Puntúa un cliente</h3>
+        <p class="sub" style="margin-bottom:12px">Escribe sus datos y se compara con los 5.852 clientes reales.</p>
+        <form id="calc" onsubmit="return false">
+          <label>Días desde su última compra<input type="number" id="cR" min="0" max="800" value="30"></label>
+          <label>Número de compras (facturas)<input type="number" id="cF" min="1" max="500" value="4"></label>
+          <label>Importe total gastado (£)<input type="number" id="cM" min="0" step="10" value="1500"></label>
+        </form>
+        <div class="resultado" id="calcOut" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. ¿Acierta el modelo de valor?</h2>
+    <p class="sub">Entrenado con los datos hasta el 9 de junio de 2011, predice los 6 meses siguientes, que no vio.</p>
+    <div class="grid2">
+      <div class="viz" id="gCurva"><div class="viz-head"><div><h3>% del gasto real capturado al ordenar clientes</h3><p>Ordenando por la predicción de cada método, ¿cuánto del gasto real se lleva el top X %?</p></div></div></div>
+      <div class="viz" id="gFreq"><div class="viz-head"><div><h3>Compras reales y predichas en los 6 meses</h3><p>Media por cliente, según cuántas compras repetidas llevaba.</p></div></div></div>
+    </div>
+    <div class="card" style="margin-top:16px" id="tMetricas"></div>
+  </section>
+
+  <section>
+    <h2>4. Explorador de clientes</h2>
+    <p class="sub">Ordenados por ventas esperadas en 12 meses. «Lista de llamadas» filtra los clientes en riesgo que más valen: los primeros a los que contactar.</p>
+    <div class="filters">
+      <label>Segmento<select id="fSeg"><option value="">Todos</option></select></label>
+      <label>País<select id="fPais"><option value="">Todos</option></select></label>
+      <label>Cliente<input type="search" id="fId" placeholder="Id, p. ej. 14911"></label>
+      <button type="button" class="btn primary" id="bLlamar">Lista de llamadas</button>
+      <button type="button" class="btn" id="bLimpiar">Quitar filtros</button>
+    </div>
+    <div class="card">
+      <p class="note" id="tResumen" style="margin:0 0 8px"></p>
+      <div id="tClientes"></div>
+      <div class="pager"><button type="button" id="pAnt">Anterior</button><span id="pInfo"></span><button type="button" id="pSig">Siguiente</button></div>
+    </div>
+  </section>
+  <p class="note">El CLV está en ventas (libras), no en margen, porque el dataset no trae costes, y descuenta la tasa de devolución de cada cliente. La «probabilidad de seguir activo» del BG/NBD trata como activo a quien solo compró una vez: por eso Hibernando sale alta.</p>
+</main>
+
+<footer>
+  <div class="wrap">Datos: <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a> (UCI, CC BY 4.0). Los cálculos son los del repositorio (<code>rfm/</code>); <code>exportar_demo.py</code> los repite y guarda lo que enseña esta página.</div>
+</footer>
+
+<script src="data.js"></script>
+<script src="assets/viz.js"></script>
+<script>
+(function () {
+  "use strict";
+  const D = DATOS, F = Viz.F, C = (v) => Viz.css(v);
+  const gbp = (v) => F.gbp(v);
+  const SEG = D.segmentos, NOMBRES = SEG.map((s) => s.nombre);
+  const enRiesgo = new Set(["No se pueden perder", "En riesgo"]);
+  const col = Object.fromEntries(D.columnas_clientes.map((c, i) => [c, i]));
+  const est = { seg: "", pais: "", id: "", llamar: false, pagina: 0 };
+
+  /* KPIs */
+  const r = D.resumen;
+  document.getElementById("kpis").innerHTML = [
+    ["Clientes", F.num(r.clientes), F.num(r.facturas) + " facturas"],
+    ["Ventas", "£" + F.num(r.ventas / 1e6, 1) + " M", "devoluciones: " + F.pct(r.devoluciones / r.ventas * 100)],
+    ["Concentración", F.pct(D.concentracion[20], 0), "de las ventas del 20 % de clientes"],
+    ["Ventas esperadas (12 meses)", "£" + F.num(r.clv_total / 1e6, 2) + " M", "de los clientes actuales"],
+    ["Acierto en compras", F.pct((D.validacion.compras_predichas / D.validacion.compras_reales - 1) * 100), "error total en 6 meses no vistos"],
+  ].map(([l, v, s]) => `<div class="kpi"><div class="k-label">${l}</div><div class="k-val">${v}</div><div class="k-sub">${s}</div></div>`).join("");
+
+  /* 1. Segmentos */
+  const orden = [...SEG].sort((a, b) => b.pct_importe - a.pct_importe);
+  Viz.figura("gSeg", (c) => Viz.barras(c, {
+    horizontal: true, categorias: orden.map((s) => s.nombre), anchoEtiqueta: 160, fmt: (v) => F.pct(v), fmtEje: (v) => F.num(v) + " %",
+    series: [{ nombre: "% de clientes", valores: orden.map((s) => s.pct_clientes), color: C("--neutral") },
+             { nombre: "% de las ventas", valores: orden.map((s) => s.pct_importe), color: C("--s1") }],
+  }), { columnas: [{ titulo: "Segmento", clave: "nombre" }, { titulo: "Clientes", clave: "clientes", num: true, fmt: (v) => F.num(v) }, { titulo: "% clientes", clave: "pct_clientes", num: true, fmt: (v) => F.pct(v) }, { titulo: "% ventas", clave: "pct_importe", num: true, fmt: (v) => F.pct(v) }, { titulo: "Recencia mediana", clave: "recencia_mediana", num: true, fmt: (v) => F.num(v) + " días" }, { titulo: "Compras medias", clave: "frecuencia_media", num: true, fmt: (v) => F.num(v, 1) }], filas: orden });
+  const ordenClv = [...SEG].sort((a, b) => b.clv_medio - a.clv_medio);
+  Viz.figura("gClv", (c) => Viz.barras(c, {
+    horizontal: true, categorias: ordenClv.map((s) => s.nombre), anchoEtiqueta: 160, fmt: gbp, etiquetas: true, fmtEtiqueta: (v) => "£" + F.compacto(v),
+    series: [{ nombre: "CLV medio", valores: ordenClv.map((s) => s.clv_medio), color: C("--s1"), colores: ordenClv.map((s) => (enRiesgo.has(s.nombre) ? C("--s2") : C("--s1"))) }],
+    extraTip: (i) => `<div class="viz-tip-row"><span>Siguen activos (media)</span><b>${F.pct(ordenClv[i].prob_activo_media, 0)}</b></div><div class="viz-tip-row"><span>Valor total del segmento</span><b>${gbp(ordenClv[i].clv_total)}</b></div>`,
+  }), { columnas: [{ titulo: "Segmento", clave: "nombre" }, { titulo: "CLV medio", clave: "clv_medio", num: true, fmt: gbp }, { titulo: "CLV total", clave: "clv_total", num: true, fmt: gbp }, { titulo: "% del valor", clave: "pct_clv", num: true, fmt: (v) => F.pct(v) }, { titulo: "% activos", clave: "prob_activo_media", num: true, fmt: (v) => F.pct(v, 0) }], filas: ordenClv });
+
+  const cards = document.getElementById("segCards");
+  cards.innerHTML = SEG.map((s) => `<button type="button" class="seg-card" data-seg="${s.nombre}" aria-pressed="false"><b>${s.nombre}</b><span class="n">${F.num(s.clientes)} clientes · ${F.pct(s.pct_importe)} de las ventas</span><div class="a">${s.accion}</div></button>`).join("");
+  cards.addEventListener("click", (e) => {
+    const b = e.target.closest(".seg-card"); if (!b) return;
+    const nuevo = est.seg === b.dataset.seg ? "" : b.dataset.seg;
+    Object.assign(est, { seg: nuevo, llamar: false, pagina: 0 });
+    document.getElementById("fSeg").value = nuevo;
+    tabla();
+    if (nuevo) document.getElementById("tClientes").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  /* 2. Mapa R x F y calculadora */
+  const segmentoDe = (R, Fq) => { const rf = `${R}${Fq}`; return SEG.find((s) => new RegExp("^" + s.regla + "$").test(rf)); };
+  Viz.figura("gMapa", (c) => Viz.calor(c, {
+    filas: [5, 4, 3, 2, 1].map((x) => "R = " + x), columnas: [1, 2, 3, 4, 5].map((x) => "F = " + x), anchoFilas: 56, celda: 40,
+    valores: [5, 4, 3, 2, 1].map((R) => [1, 2, 3, 4, 5].map((Fq) => D.mapa_rf[R - 1][Fq - 1])), mostrarValores: true,
+    fmt: (v) => F.num(v), nombreValor: "Clientes", tituloTip: (i, j) => segmentoDe(5 - i, j + 1).nombre,
+    extraTip: (i, j) => `<div class="viz-tip-row"><span>R / F</span><b>${5 - i} / ${j + 1}</b></div>`,
+  }), { columnas: [{ titulo: "R", clave: "R" }, ...[1, 2, 3, 4, 5].map((f) => ({ titulo: "F = " + f, clave: "f" + f, num: true, fmt: (v) => F.num(v) }))],
+    filas: [5, 4, 3, 2, 1].map((R) => Object.assign({ R }, ...[1, 2, 3, 4, 5].map((f) => ({ ["f" + f]: D.mapa_rf[R - 1][f - 1] })))) });
+
+  /* Misma regla que rfm/segmentos.py: rank(method="min") en percentil y ceil(pct * 5) */
+  const menores = (arr, x) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < x) lo = m + 1; else hi = m; } return lo; };
+  const mayores = (arr, x) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] <= x) lo = m + 1; else hi = m; } return arr.length - lo; };
+  const nota = (rank, n) => Math.min(5, Math.max(1, Math.ceil(rank / n * 5)));
+  function calcular() {
+    const rec = Math.max(0, +document.getElementById("cR").value || 0), fr = Math.max(1, +document.getElementById("cF").value || 1), im = Math.max(0, +document.getElementById("cM").value || 0);
+    const dR = D.distribucion.recencia, dF = D.distribucion.frecuencia, dM = D.distribucion.importe, n = dR.length + 1;
+    const R = nota(1 + mayores(dR, rec), n), Fq = nota(1 + menores(dF, fr), n), M = nota(1 + menores(dM, im), n);
+    const s = segmentoDe(R, Fq);
+    document.getElementById("calcOut").innerHTML = `<div class="score"><div><b>${R}</b><span>Recencia</span></div><div><b>${Fq}</b><span>Frecuencia</span></div><div><b>${M}</b><span>Importe</span></div></div>
+      <h3>${s.nombre}</h3><p style="margin:0 0 6px">${s.accion}</p>
+      <p class="note">En este segmento hay ${F.num(s.clientes)} clientes (${F.pct(s.pct_clientes)}), con una venta esperada media de ${gbp(s.clv_medio)} en 12 meses.</p>`;
+  }
+  ["cR", "cF", "cM"].forEach((id) => document.getElementById(id).addEventListener("input", calcular));
+  calcular();
+
+  /* 3. Validación */
+  const V = D.validacion, metodos = Object.keys(V.curvas);
+  const colores = [C("--s1"), C("--s2"), C("--neutral")];
+  Viz.figura("gCurva", (c) => Viz.lineas(c, {
+    x: V.curvas[metodos[0]].map((_, i) => i), fmtX: (x) => x + " %", fmtXTip: (x) => `Top ${x} % de clientes`, max: 100, fmt: (v) => F.pct(v), fmtEje: (v) => F.num(v) + " %",
+    series: metodos.map((m, i) => ({ nombre: m, valores: V.curvas[m], color: colores[i], discontinua: i === 2 })),
+  }), { columnas: [{ titulo: "Top % clientes", clave: "p" }, ...metodos.map((m, i) => ({ titulo: m, clave: "m" + i, num: true, fmt: (v) => F.pct(v) }))],
+    filas: [5, 10, 20, 30, 40, 50].map((p) => Object.assign({ p: p + " %" }, ...metodos.map((m, i) => ({ ["m" + i]: V.curvas[m][p] })))) });
+  Viz.figura("gFreq", (c) => Viz.barras(c, {
+    categorias: V.por_frecuencia.map((f) => (f.x === 10 ? "10+" : String(f.x))), fmt: (v) => F.num(v, 2), fmtEje: (v) => F.num(v, 1),
+    series: [{ nombre: "Reales", valores: V.por_frecuencia.map((f) => f.reales), color: C("--neutral") }, { nombre: "Predichas (BG/NBD)", valores: V.por_frecuencia.map((f) => f.predichas), color: C("--s1") }],
+  }), { columnas: [{ titulo: "Compras repetidas previas", clave: "x" }, { titulo: "Reales", clave: "reales", num: true, fmt: (v) => F.num(v, 2) }, { titulo: "Predichas", clave: "predichas", num: true, fmt: (v) => F.num(v, 2) }], filas: V.por_frecuencia });
+  Viz.tabla(document.getElementById("tMetricas"), { columnas: [
+    { titulo: "Método", clave: "metodo" }, { titulo: "% del gasto real en su top 20 %", clave: "top20", num: true, fmt: (v) => F.pct(v) },
+    { titulo: "Correlación de orden", clave: "correlacion_orden", num: true, fmt: (v) => F.num(v, 3) }, { titulo: "Error medio por cliente", clave: "error_medio", num: true, fmt: gbp }], filas: V.metricas });
+
+  /* 4. Explorador */
+  const selSeg = document.getElementById("fSeg"), selPais = document.getElementById("fPais"), inpId = document.getElementById("fId");
+  selSeg.insertAdjacentHTML("beforeend", NOMBRES.map((n) => `<option>${n}</option>`).join(""));
+  const paises = [...new Set(D.clientes.map((c) => c[col.pais]))].sort();
+  selPais.insertAdjacentHTML("beforeend", paises.map((p) => `<option>${p}</option>`).join(""));
+  selSeg.addEventListener("change", () => { Object.assign(est, { seg: selSeg.value, llamar: false, pagina: 0 }); tabla(); });
+  selPais.addEventListener("change", () => { Object.assign(est, { pais: selPais.value, pagina: 0 }); tabla(); });
+  inpId.addEventListener("input", () => { Object.assign(est, { id: inpId.value.trim(), pagina: 0 }); tabla(); });
+  document.getElementById("bLlamar").addEventListener("click", () => { Object.assign(est, { seg: "", llamar: true, pagina: 0 }); selSeg.value = ""; tabla(); });
+  document.getElementById("bLimpiar").addEventListener("click", () => { Object.assign(est, { seg: "", pais: "", id: "", llamar: false, pagina: 0 }); selSeg.value = selPais.value = inpId.value = ""; tabla(); });
+  document.getElementById("pAnt").addEventListener("click", () => { est.pagina = Math.max(0, est.pagina - 1); tabla(); });
+  document.getElementById("pSig").addEventListener("click", () => { est.pagina++; tabla(); });
+  const POR_PAG = 15;
+  const maxClv = D.clientes[0][col.clv];
+  function tabla() {
+    cards.querySelectorAll(".seg-card").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.seg === est.seg)));
+    const filas = D.clientes.filter((c) => (!est.seg || NOMBRES[c[col.segmento]] === est.seg) && (!est.llamar || enRiesgo.has(NOMBRES[c[col.segmento]]))
+      && (!est.pais || c[col.pais] === est.pais) && (!est.id || String(c[col.id]).startsWith(est.id)));
+    const paginas = Math.max(1, Math.ceil(filas.length / POR_PAG));
+    est.pagina = Math.min(est.pagina, paginas - 1);
+    const total = filas.reduce((s, c) => s + c[col.clv], 0);
+    document.getElementById("tResumen").textContent = `${F.num(filas.length)} clientes${est.llamar ? " en riesgo (En riesgo y No se pueden perder)" : est.seg ? " en «" + est.seg + "»" : ""} · ventas esperadas en 12 meses: ${gbp(total)}`;
+    const vista = filas.slice(est.pagina * POR_PAG, (est.pagina + 1) * POR_PAG).map((c) => Object.fromEntries(D.columnas_clientes.map((k, i) => [k, c[i]])));
+    Viz.tabla(document.getElementById("tClientes"), { columnas: [
+      { titulo: "Cliente", clave: "id" }, { titulo: "País", clave: "pais" }, { titulo: "Segmento", valor: (f) => NOMBRES[f.segmento] },
+      { titulo: "Días sin comprar", clave: "recencia", num: true, fmt: (v) => F.num(v) }, { titulo: "Compras", clave: "frecuencia", num: true, fmt: (v) => F.num(v) },
+      { titulo: "Gastado", clave: "importe", num: true, fmt: gbp }, { titulo: "RFM", valor: (f) => `${f.R}${f.F}${f.M}`, num: true },
+      { titulo: "Prob. activo", clave: "prob_activo", num: true, fmt: (v) => F.pct(v * 100, 0) },
+      { titulo: "Ventas esperadas 12 m", num: true, html: true, valor: (f) => `<span class="bar-in" style="width:${Math.max(2, Math.sqrt(f.clv / maxClv) * 60)}px"></span>${gbp(f.clv)}` }], filas: vista });
+    document.getElementById("pInfo").textContent = `Página ${est.pagina + 1} de ${paginas}`;
+    document.getElementById("pAnt").disabled = est.pagina === 0;
+    document.getElementById("pSig").disabled = est.pagina >= paginas - 1;
+  }
+  tabla();
+})();
+</script>
+</body>
+</html>

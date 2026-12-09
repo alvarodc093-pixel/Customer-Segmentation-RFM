@@ -2,6 +2,8 @@
 
 **Quiénes son los mejores clientes de una tienda online, quiénes se están yendo y cuánto valdrá cada uno el próximo año. Datos reales: 776.000 líneas de venta y 5.852 clientes.**
 
+**[Ver la demo interactiva](https://alvarodc093-pixel.github.io/Customer-Segmentation-RFM/)**: segmentos y sus acciones, calculadora RFM, validación del modelo y explorador de los 5.852 clientes con su valor esperado.
+
 [![CI](https://github.com/alvarodc093-pixel/Customer-Segmentation-RFM/actions/workflows/ci.yml/badge.svg)](https://github.com/alvarodc093-pixel/Customer-Segmentation-RFM/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white) ![SciPy](https://img.shields.io/badge/SciPy-modelos_CLV-8CAAE6?style=flat-square&logo=scipy&logoColor=white) ![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white) ![Tests](https://img.shields.io/badge/tests-15-2ea44f?style=flat-square)
 
 ![Segmentos](docs/img/segmentos.png)
@@ -110,3 +112,7 @@ El CI ejecuta los tests y el notebook completo con los datos reales en cada push
 ## English summary
 
 Customer segmentation and lifetime value on Online Retail II (UCI, 776k sales lines, 5,852 customers). Tie-aware RFM quintile scoring (identical customers always share a segment) produces 10 named segments, each with an action. BG/NBD and Gamma-Gamma are implemented from scratch with scipy and checked in tests against simulated customers with known parameters. In a 6-month holdout the model predicts purchases within 2 %, underestimates revenue by 19 % because the average basket grew, and ranks customers best: its predicted top 20 % captures 73 % of real spend. CLV is adjusted for each customer's return rate. Key findings: 20 % of customers generate 77 % of sales, and a prioritised list of 713 at-risk customers is worth £308k in expected sales.
+
+## Demo web
+
+`docs/index.html` es una página estática (HTML, CSS y JavaScript sin dependencias) publicada con GitHub Pages. `python exportar_demo.py` genera sus datos (`docs/data.js`) con el mismo código del análisis.
