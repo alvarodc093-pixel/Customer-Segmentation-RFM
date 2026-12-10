@@ -8,7 +8,7 @@
 
 ![Segmentos](docs/img/segmentos.png)
 
-## En resumen
+## Resumen
 
 - **Problema:** una tienda online de regalos (Reino Unido, con mucha venta a comercios) quiere repartir mejor su presupuesto de marketing: a quién cuidar, a quién recuperar y en quién no gastar.
 - **Datos:** [Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) (UCI, CC BY 4.0), con todas las facturas de diciembre de 2009 a diciembre de 2011.
@@ -109,10 +109,14 @@ El CI ejecuta los tests y el notebook completo con los datos reales en cada push
 - El modelo supone que cada cliente mantiene su gasto por compra; si el ticket medio sube, infravalora el total.
 - Los segmentos RFM son **relativos** (quintiles): cambian si cambia la base de clientes.
 
+## Demo web
+
+`docs/index.html` es una página estática (HTML, CSS y JavaScript sin dependencias) publicada con GitHub Pages. `python exportar_demo.py` genera sus datos (`docs/data.js`) con el mismo código del análisis.
+
 ## English summary
 
 Customer segmentation and lifetime value on Online Retail II (UCI, 776k sales lines, 5,852 customers). Tie-aware RFM quintile scoring (identical customers always share a segment) produces 10 named segments, each with an action. BG/NBD and Gamma-Gamma are implemented from scratch with scipy and checked in tests against simulated customers with known parameters. In a 6-month holdout the model predicts purchases within 2 %, underestimates revenue by 19 % because the average basket grew, and ranks customers best: its predicted top 20 % captures 73 % of real spend. CLV is adjusted for each customer's return rate. Key findings: 20 % of customers generate 77 % of sales, and a prioritised list of 713 at-risk customers is worth £308k in expected sales.
 
-## Demo web
+## Autor
 
-`docs/index.html` es una página estática (HTML, CSS y JavaScript sin dependencias) publicada con GitHub Pages. `python exportar_demo.py` genera sus datos (`docs/data.js`) con el mismo código del análisis.
+Álvaro Domingo Cordón · [LinkedIn](https://www.linkedin.com/in/alvaro-domingo/) · [GitHub](https://github.com/alvarodc093-pixel)
